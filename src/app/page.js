@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "../components/Header";
@@ -12,14 +12,27 @@ export default function HomePage() {
   const [location, setLocation] = useState("Semua lokasi");
   const [category, setCategory] = useState("Semua kategori");
   const [type, setType] = useState("Semua tipe");
+  const [jobList, setJobList] = useState(jobs);
 
-  const filteredJobs = useMemo(() => jobs.filter((job) => {
+  // Lowongan dari database; jika kosong/gagal, tetap tampil data contoh.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/jobs")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (!cancelled && data?.jobs?.length) setJobList(data.jobs); })
+      .catch(() => { /* tetap pakai data contoh */ });
+    return () => { cancelled = true; };
+  }, []);
+  const categoryList = useMemo(() => [...new Set([...categories, ...jobList.map((job) => job.category)])].sort(), [jobList]);
+  const locationList = useMemo(() => [...new Set(["Jakarta", "Semarang", "Bandung", ...jobList.map((job) => job.location)])], [jobList]);
+
+  const filteredJobs = useMemo(() => jobList.filter((job) => {
     const q = keyword.trim().toLowerCase();
     return (!q || `${job.title} ${job.company}`.toLowerCase().includes(q))
       && (location === "Semua lokasi" || job.location === location)
       && (category === "Semua kategori" || job.category === category)
       && (type === "Semua tipe" || job.type === type);
-  }), [keyword, location, category, type]);
+  }), [jobList, keyword, location, category, type]);
 
   const scrollToJobs = () => document.getElementById("lowongan")?.scrollIntoView({ behavior: "smooth" });
 
@@ -35,11 +48,11 @@ export default function HomePage() {
             <p>Jelajahi lowongan dari perusahaan terverifikasi di seluruh Indonesia. Lamar dalam hitungan detik dengan CV PDF atau CV form.</p>
             <form className="hero-search" onSubmit={(event) => { event.preventDefault(); scrollToJobs(); }}>
               <label className="search-keyword"><Icon name="search" size={20} /><input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Posisi atau nama perusahaan" /></label>
-              <label className="search-location"><Icon name="pin" size={18} /><select value={location} onChange={(e) => setLocation(e.target.value)}><option>Semua lokasi</option><option>Jakarta</option><option>Semarang</option><option>Bandung</option></select><Icon name="chevron" size={16} /></label>
+              <label className="search-location"><Icon name="pin" size={18} /><select value={location} onChange={(e) => setLocation(e.target.value)}><option>Semua lokasi</option>{locationList.map((item) => <option key={item}>{item}</option>)}</select><Icon name="chevron" size={16} /></label>
               <button className="button button-primary search-submit" type="submit">Cari Lowongan</button>
             </form>
             <div className="hero-tags">
-              {categories.map((item) => <button key={item} onClick={() => { setCategory(item); scrollToJobs(); }}>{item}</button>)}
+              {categoryList.map((item) => <button key={item} onClick={() => { setCategory(item); scrollToJobs(); }}>{item}</button>)}
             </div>
           </div>
           <div className="hero-visual">
@@ -53,9 +66,9 @@ export default function HomePage() {
         <aside className="filter-panel">
           <div className="filter-title"><Icon name="sliders" size={18} /><strong>Filter</strong></div>
           <label className="field-label">LOKASI</label>
-          <div className="select-wrap"><select value={location} onChange={(e) => setLocation(e.target.value)}><option>Semua lokasi</option><option>Jakarta</option><option>Semarang</option><option>Bandung</option></select><Icon name="chevron" size={15} /></div>
+          <div className="select-wrap"><select value={location} onChange={(e) => setLocation(e.target.value)}><option>Semua lokasi</option>{locationList.map((item) => <option key={item}>{item}</option>)}</select><Icon name="chevron" size={15} /></div>
           <label className="field-label">KATEGORI</label>
-          <div className="select-wrap"><select value={category} onChange={(e) => setCategory(e.target.value)}><option>Semua kategori</option>{categories.map((item) => <option key={item}>{item}</option>)}</select><Icon name="chevron" size={15} /></div>
+          <div className="select-wrap"><select value={category} onChange={(e) => setCategory(e.target.value)}><option>Semua kategori</option>{categoryList.map((item) => <option key={item}>{item}</option>)}</select><Icon name="chevron" size={15} /></div>
           <label className="field-label">TIPE PEKERJAAN</label>
           <div className="select-wrap"><select value={type} onChange={(e) => setType(e.target.value)}><option>Semua tipe</option><option value="FULL_TIME">Penuh Waktu</option><option value="PART_TIME">Paruh Waktu</option><option value="INTERNSHIP">Magang</option><option value="CONTRACT">Kontrak</option><option value="FREELANCE">Freelance</option></select><Icon name="chevron" size={15} /></div>
           <button className="filter-reset" onClick={() => { setLocation("Semua lokasi"); setCategory("Semua kategori"); setType("Semua tipe"); setKeyword(""); }}>Reset filter</button>

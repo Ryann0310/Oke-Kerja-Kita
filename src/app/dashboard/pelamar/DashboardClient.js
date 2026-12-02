@@ -12,9 +12,44 @@ const formatDate = (value) => new Date(value).toLocaleDateString("id-ID", { day:
 
 export default function ApplicantDashboard({ user }) {
   const [active, setActive] = useState("Status Seleksi");
-  const [applications, setApplications] = useState(initialApplications);
+  const [applications, setApplications] = useState(/^\d+$/.test(String(user.id)) ? [] : initialApplications);
   const [profileName, setProfileName] = useState(user.name);
-  const [saved, setSaved] = useState(false);
+  const isStored = /^\d+$/.test(String(user.id)); // akun demo tidak tersimpan di database
+  const [profilePhone, setProfilePhone] = useState(isStored ? "" : "0812-3456-7890");
+  const [profileAbout, setProfileAbout] = useState(isStored ? "" : "Saya tertarik mengembangkan karier di bidang teknologi.");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileNotice, setProfileNotice] = useState(null);
+
+  useEffect(() => {
+    if (!isStored) return;
+    let cancelled = false;
+    fetch("/api/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.profile) return;
+        setProfileName(data.profile.name);
+        setProfilePhone(data.profile.phone);
+        setProfileAbout(data.profile.about);
+      })
+      .catch(() => { /* profil belum dapat dimuat */ });
+    return () => { cancelled = true; };
+  }, [isStored]);
+
+  const saveProfile = async () => {
+    setProfileNotice(null);
+    if (!isStored) { setProfileNotice({ ok: true, text: "Profil disimpan (akun demo, tidak masuk database)." }); return; }
+    setProfileBusy(true);
+    try {
+      const res = await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: profileName, phone: profilePhone, about: profileAbout }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Profil gagal disimpan.");
+      setProfileNotice({ ok: true, text: "Profil berhasil disimpan." });
+    } catch (error) {
+      setProfileNotice({ ok: false, text: error.message });
+    } finally {
+      setProfileBusy(false);
+    }
+  };
   const [cv, setCv] = useState(null);
   const [cvBusy, setCvBusy] = useState(false);
   const [cvNotice, setCvNotice] = useState(null);
@@ -58,14 +93,14 @@ export default function ApplicantDashboard({ user }) {
     }
   };
 
+  // Lamaran diambil dari database. Akun demo tetap memakai data contoh.
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      try {
-        const savedApps = JSON.parse(localStorage.getItem("kerjakita-applications") || "[]");
-        if (savedApps.length) setApplications((current) => [...current, ...savedApps]);
-      } catch { /* gunakan data contoh */ }
-    });
-    return () => window.cancelAnimationFrame(frame);
+    let cancelled = false;
+    fetch("/api/applications")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (!cancelled && Array.isArray(data?.applications)) setApplications(data.applications); })
+      .catch(() => { /* gunakan data contoh */ });
+    return () => { cancelled = true; };
   }, []);
 
   const activeStep = (status) => Math.max(0, steps.indexOf(status));
@@ -81,6 +116,7 @@ export default function ApplicantDashboard({ user }) {
       {active === "Status Seleksi" && <>
         <div className="dashboard-title-row"><div><h1>Status Seleksi</h1><p>Pantau perkembangan lamaran pekerjaan Anda.</p></div></div>
         <div className="selection-list">
+          {applications.length === 0 && <div className="empty-state"><strong>Belum ada lamaran</strong><span>Lamar lowongan dari halaman beranda.</span></div>}
           {applications.map((application, index) => {
             const status = steps.includes(application.status) ? application.status : "Dikirim";
             const step = activeStep(status);
@@ -88,9 +124,9 @@ export default function ApplicantDashboard({ user }) {
           })}
         </div>
       </>}
-      {active === "Profil" && <div className="panel-card profile-form"><h1>Profil Saya</h1><p className="panel-subtitle">Lengkapi informasi diri untuk membantu perusahaan mengenal Anda.</p><label>Nama lengkap<input value={profileName} onChange={(e) => setProfileName(e.target.value)} /></label><label>Email<input defaultValue={user.email} readOnly /></label><label>Nomor telepon<input defaultValue="0812-3456-7890" /></label><label>Tentang saya<textarea defaultValue="Saya tertarik mengembangkan karier di bidang teknologi." /></label><button className="button button-primary" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2500); }}>Simpan perubahan</button>{saved && <span className="inline-success"><Icon name="check" size={15}/> Profil berhasil disimpan (demo).</span>}</div>}
-      {active === "CV" && <div className="panel-card"><h1>CV Saya</h1><p className="panel-subtitle">Kelola CV PDF atau gunakan data profil sebagai CV Form.</p><div className="cv-upload-box"><Icon name="file" size={30}/>{cv ? <><strong>{cv.fileName}</strong><span>{formatSize(cv.fileSize)} · diunggah {formatDate(cv.updatedAt)}</span><a className="button button-outline" href="/api/cv/download" target="_blank" rel="noopener noreferrer">Lihat CV</a></> : <><strong>Belum ada CV</strong><span>Unggah CV dalam format PDF, maksimal 4 MB.</span></>}<label className="button button-outline">{cvBusy ? "Mengunggah..." : cv ? "Ganti CV PDF" : "Unggah CV PDF"}<input type="file" accept="application/pdf" hidden disabled={cvBusy} onChange={uploadCv}/></label>{cvNotice && <small className={cvNotice.ok ? "inline-success" : "form-error"}>{cvNotice.text}</small>}</div></div>}
-      {active === "Lamaran" && <div className="panel-card"><h1>Lamaran Saya</h1><p className="panel-subtitle">Daftar pekerjaan yang sudah Anda lamar.</p><div className="simple-table"><div className="simple-table-head"><span>Posisi</span><span>Perusahaan</span><span>Status</span></div>{applications.map((app, index) => <div className="simple-table-row" key={`${app.id}-${index}`}><strong>{app.title}</strong><span>{app.company}</span><span className="status-text">{app.status}</span></div>)}</div></div>}
+      {active === "Profil" && <div className="panel-card profile-form"><h1>Profil Saya</h1><p className="panel-subtitle">Lengkapi informasi diri untuk membantu perusahaan mengenal Anda.</p><label>Nama lengkap<input value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={140} /></label><label>Email<input value={user.email} readOnly /></label><label>Nomor telepon<input value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} maxLength={30} /></label><label>Tentang saya<textarea value={profileAbout} onChange={(e) => setProfileAbout(e.target.value)} maxLength={2000} /></label><button className="button button-primary" onClick={saveProfile} disabled={profileBusy}>{profileBusy ? "Menyimpan..." : "Simpan perubahan"}</button>{profileNotice && <span className={profileNotice.ok ? "inline-success" : "form-error"}>{profileNotice.ok && <Icon name="check" size={15}/>} {profileNotice.text}</span>}</div>}
+      {active === "CV" && <div className="panel-card"><h1>CV Saya</h1><p className="panel-subtitle">Kelola CV PDF atau gunakan data profil sebagai CV Form.</p><div className="cv-upload-box"><Icon name="file" size={30}/>{cv ? <><strong>{cv.fileName}</strong><span>{formatSize(cv.fileSize)} · diunggah {formatDate(cv.updatedAt)}</span><a className="button button-outline" href="/api/cv/download" target="_blank" rel="noopener noreferrer">Lihat CV</a></> : <><strong>Belum ada CV</strong><span>Unggah CV dalam format PDF, maksimal 4 MB.</span></>}<label className="button button-outline">{cvBusy ? "Mengunggah..." : cv ? "Ganti CV PDF" : "Unggah CV PDF"}<input type="file" accept="application/pdf" hidden disabled={cvBusy} onChange={uploadCv}/></label>{cvNotice && <small className={cvNotice.ok ? "inline-success" : "form-error"}>{cvNotice.text}</small>}</div>{cv && <><h2 className="cv-preview-title">Pratinjau CV</h2><iframe className="cv-frame" src={`/api/cv/download?v=${encodeURIComponent(cv.updatedAt)}`} title="Pratinjau CV" /></>}</div>}
+      {active === "Lamaran" && <div className="panel-card"><h1>Lamaran Saya</h1><p className="panel-subtitle">Daftar pekerjaan yang sudah Anda lamar.</p><div className="simple-table"><div className="simple-table-head"><span>Posisi</span><span>Perusahaan</span><span>Status</span></div>{applications.length === 0 && <div className="simple-table-row"><span>Belum ada lamaran.</span></div>}{applications.map((app, index) => <div className="simple-table-row" key={`${app.id}-${index}`}><strong>{app.title}</strong><span>{app.company}</span><span className="status-text">{app.status}</span></div>)}</div></div>}
     </DashboardShell>
   );
 }

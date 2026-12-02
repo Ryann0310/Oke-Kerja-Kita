@@ -786,3 +786,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .companies-list { grid-template-columns: 1fr; padding: 20px 16px 48px; }
   .company-teaser { flex-direction: column; align-items: flex-start; padding: 22px 16px; }
 }
+
+/* ---- Form tambah lowongan ---- */
+.job-form-body { padding: 4px 18px 0; display: flex; flex-direction: column; gap: 12px; }
+.job-form-body label { display: flex; flex-direction: column; gap: 6px; color: #51515a; font-size: 11px; font-weight: 600; }
+.job-form-body input, .job-form-body select, .job-form-body textarea { width: 100%; padding: 9px 10px; border: 1px solid #e2e2e7; border-radius: 8px; background: white; color: #33333a; outline: none; font: inherit; font-size: 12px; font-weight: 400; }
+.job-form-body textarea { min-height: 72px; resize: vertical; }
+.job-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.job-form-error { margin: 0; }
+.job-form .modal-heading { padding-bottom: 6px; }
+
+/* ---- Pratinjau CV (PDF tampil langsung) ---- */
+.cv-modal-wide { width: min(900px, calc(100vw - 30px)); }
+.cv-frame { display: block; width: 100%; height: 70vh; margin: 14px 0; border: 1px solid #e9e3e6; border-radius: 10px; background: #f6f6f8; }
+.cv-preview-title { margin: 22px 0 0; font-size: 15px; }
+
+/* ---- Catatan CV tersimpan di modal lamaran ---- */
+.saved-cv-note { display: flex; align-items: center; gap: 8px; margin: 12px 18px 4px; padding: 9px 12px; border-radius: 9px; background: var(--success-bg); color: #17633c; font-size: 11.5px; }
+
+/* ---- Tombol kembali & login Google ---- */
+.auth-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; padding: 6px 12px 6px 8px; border: 1px solid #e9e3e6; border-radius: 20px; background: white; color: #62626a; font-size: 12px; cursor: pointer; }
+.auth-back:hover { color: var(--wine); border-color: #d7a2b8; }
+.auth-back svg { transform: rotate(180deg); }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #a0a0a8; font-size: 11px; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #ececef; }
+.google-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
