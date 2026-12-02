@@ -13,6 +13,7 @@ export default function HomePage() {
   const [category, setCategory] = useState("Semua kategori");
   const [type, setType] = useState("Semua tipe");
   const [jobList, setJobList] = useState(jobs);
+  const [popupIndex, setPopupIndex] = useState(0);
 
   // Lowongan dari database; jika kosong/gagal, tetap tampil data contoh.
   useEffect(() => {
@@ -23,6 +24,16 @@ export default function HomePage() {
       .catch(() => { /* tetap pakai data contoh */ });
     return () => { cancelled = true; };
   }, []);
+  // Pop up lowongan: ganti data tiap 5 detik
+  useEffect(() => {
+    if (jobList.length === 0) return;
+    const id = setInterval(() => setPopupIndex((i) => i + 1), 5000);
+    return () => clearInterval(id);
+  }, [jobList.length]);
+
+  const popupA = jobList.length ? jobList[popupIndex % jobList.length] : null;
+  const popupB = jobList.length ? jobList[(popupIndex + 3) % jobList.length] : null;
+
   const categoryList = useMemo(() => [...new Set([...categories, ...jobList.map((job) => job.category)])].sort(), [jobList]);
   const locationList = useMemo(() => [...new Set(["Jakarta", "Semarang", "Bandung", ...jobList.map((job) => job.location)])], [jobList]);
 
@@ -43,7 +54,7 @@ export default function HomePage() {
         <div className="hero-pattern" />
         <div className="hero-inner">
           <div className="hero-copy">
-            <span className="hero-eyebrow">11+ lowongan aktif</span>
+            <span className="hero-eyebrow"><span className="live-dot" />{jobList.length} lowongan aktif</span>
             <h1>Temukan pekerjaan<br /><span>yang tepat untuk Anda.</span></h1>
             <p>Jelajahi lowongan dari perusahaan terverifikasi di seluruh Indonesia. Lamar dalam hitungan detik dengan CV PDF atau CV form.</p>
             <form className="hero-search" onSubmit={(event) => { event.preventDefault(); scrollToJobs(); }}>
@@ -57,7 +68,60 @@ export default function HomePage() {
           </div>
           <div className="hero-visual">
             <Image src="/primary1.jpg" width={531} height={383} priority alt="Tim profesional bekerja bersama di kantor" />
-            <div className="verified-card"><span>Perusahaan mitra</span><strong>Terverifikasi</strong><small>Setiap lowongan dimoderasi admin</small></div>
+
+            {/* Pop up utama: kiri bawah */}
+            {popupA && (
+              <Link
+                key={popupIndex}
+                href={`/lowongan/${popupA.id}`}
+                className="job-popup job-popup-a"
+              >
+                <span className="job-popup-logo">
+                  <Image
+                    src={popupA.logo}
+                    alt=""
+                    width={40}
+                    height={40}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "inherit",
+                    }}
+                  />
+                </span>
+
+                <span className="job-popup-text">
+                  <small className="job-popup-badge">
+                    <i /> Baru diposting
+                  </small>
+                  <strong>{popupA.title}</strong>
+                  <span>
+                    {popupA.company} · {popupA.location}
+                  </span>
+                </span>
+              </Link>
+            )}
+
+            {/* Pop up kedua: kanan atas, muncul sedikit terlambat */}
+            {popupB && (
+              <Link
+                key={popupIndex + "b"}
+                href={`/lowongan/${popupB.id}`}
+                className="job-popup job-popup-b"
+              >
+                <span className="job-popup-text">
+                  <small className="job-popup-badge">
+                    {typeLabels[popupB.type]}
+                  </small>
+                  <strong>{popupB.title}</strong>
+                  <span>{popupB.salary}</span>
+                </span>
+                <span className="job-popup-go">
+                  <Icon name="arrow" size={14} />
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </section>

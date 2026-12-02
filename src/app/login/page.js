@@ -77,13 +77,27 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-promo">
-        <Link href="/" className="brand auth-brand"><span className="brand-mark"><Icon name="briefcase" size={23} /></span><span>KerjaKita</span></Link>
+        <Link href="/" className="brand auth-brand">
+          <span className="brand-mark">
+            <Icon name="briefcase" size={23} />
+          </span>
+          <span>KerjaKita</span>
+        </Link>
         <div className="auth-promo-copy">
           <h2>Langkah pertama menuju karier impian Anda.</h2>
           <ul>
-            <li><Icon name="check" size={20} />Ribuan lowongan dari perusahaan terverifikasi</li>
-            <li><Icon name="check" size={20} />Lamar dengan CV PDF atau CV form dalam hitungan detik</li>
-            <li><Icon name="check" size={20} />Pantau status seleksi secara real-time</li>
+            <li>
+              <Icon name="check" size={20} />
+              Ribuan lowongan dari perusahaan terverifikasi
+            </li>
+            <li>
+              <Icon name="check" size={20} />
+              Lamar dengan CV PDF atau CV form dalam hitungan detik
+            </li>
+            <li>
+              <Icon name="check" size={20} />
+              Pantau status seleksi secara real-time
+            </li>
           </ul>
         </div>
       </section>
@@ -96,28 +110,27 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleLogin} className="auth-form">
-            <label>Email<input type="email" autoComplete="email" placeholder="nama@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-            <label>Kata sandi<input type="password" autoComplete="current-password" placeholder="Masukkan kata sandi" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-            {error && <p className="auth-error" role="alert">{error}</p>}
-            <button className="button button-primary button-block auth-submit" type="submit" disabled={loading}>{loading ? "Memproses..." : "Masuk"}</button>
+            <label>
+              Email
+              <input type="email" autoComplete="email" placeholder="nama@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            </label>
+            <label>
+              Kata sandi
+              <input type="password" autoComplete="current-password" placeholder="Masukkan kata sandi" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            </label>
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="button button-primary button-block auth-submit" type="submit" disabled={loading}>
+              {loading ? "Memproses..." : "Masuk"}
+            </button>
           </form>
 
-          {showDemoLogin && (
-            <div className="demo-login-box">
-              <p>LOGIN CEPAT SESUAI ROLE</p>
-              <div className="demo-login-grid">
-                {demoRoles.map((item) => (
-                  <button key={item.role} type="button" disabled={loading} onClick={() => handleDemoLogin(item.role)} data-role={item.role}>
-                    <Icon name={item.icon} size={23} />
-                    <span>{loading && activeRole === item.role ? "Memproses..." : item.label}</span>
-                  </button>
-                ))}
-              </div>
-              <small>Hanya untuk pengujian lokal. Tidak membutuhkan database; jika <code>npm run db:seed</code> sudah dijalankan, akun dari database yang dipakai.</small>
-            </div>
-          )}
-
-          <p className="auth-bottom">Belum punya akun? <Link href="/daftar">Daftar sekarang</Link></p>
+          <p className="auth-bottom">
+            Belum punya akun? <Link href="/daftar">Daftar sekarang</Link>
+          </p>
         </div>
       </section>
     </main>
