@@ -12,7 +12,7 @@ export async function GET() {
   }
 }
 
-// Perusahaan menambah lowongan. Lowongan langsung tayang (status moderasi "Disetujui").
+// Perusahaan menambah lowongan. Lowongan berstatus "Menunggu" dan baru tayang setelah disetujui admin.
 export async function POST(request) {
   try {
     const { user, error } = await authorize(["company"]);
@@ -21,8 +21,8 @@ export async function POST(request) {
 
     const input = parseJobInput(await request.json());
     const companyId = await ensureCompany(user);
-    const job = await insertJob(companyId, input, "Disetujui");
-    return NextResponse.json({ message: "Lowongan berhasil ditambahkan.", job }, { status: 201 });
+    const job = await insertJob(companyId, input, "Menunggu");
+    return NextResponse.json({ message: "Lowongan dikirim dan menunggu persetujuan admin.", job }, { status: 201 });
   } catch (error) {
     if (error instanceof InputError) return fail(error.message);
     console.error("Job create error:", error.message);

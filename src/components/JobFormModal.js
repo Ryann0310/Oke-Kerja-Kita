@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { categories, typeLabels } from "../lib/demo-data";
 
@@ -10,8 +10,24 @@ export default function JobFormModal({ onClose, onCreated }) {
     title: "", category: categories[0], location: "", jobType: "FULL_TIME",
     salaryMin: "", salaryMax: "", deadline: "", description: "", requirements: "",
   });
+  const [categoryList, setCategoryList] = useState(categories);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Kategori mengikuti yang dikelola admin di database.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.categories?.length) return;
+        setCategoryList(data.categories);
+        setForm((current) => (data.categories.includes(current.category) ? current : { ...current, category: data.categories[0] }));
+      })
+      .catch(() => { /* pakai daftar bawaan */ });
+    return () => { cancelled = true; };
+  }, []);
+
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
   async function submit(event) {
@@ -34,13 +50,13 @@ export default function JobFormModal({ onClose, onCreated }) {
     <div className="modal-backdrop" onClick={onClose}>
       <form className="apply-modal job-form" onSubmit={submit} onClick={(event) => event.stopPropagation()}>
         <div className="modal-heading">
-          <div><h2>Tambah Lowongan</h2><p>Lowongan langsung tampil di halaman beranda.</p></div>
+          <div><h2>Tambah Lowongan</h2><p>Tampil di beranda setelah disetujui admin.</p></div>
           <button type="button" className="modal-close" onClick={onClose}><Icon name="close" /></button>
         </div>
         <div className="job-form-body">
           <label>Judul lowongan<input value={form.title} onChange={set("title")} maxLength={200} placeholder="Contoh: Frontend Developer" required /></label>
           <div className="job-form-row">
-            <label>Kategori<select value={form.category} onChange={set("category")}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label>Kategori<select value={form.category} onChange={set("category")}>{categoryList.map((item) => <option key={item}>{item}</option>)}</select></label>
             <label>Tipe<select value={form.jobType} onChange={set("jobType")}>{Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           </div>
           <div className="job-form-row">

@@ -1016,3 +1016,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   .live-dot::after { animation: none; }
 }
+
+/* ---- Panel admin: data langsung dari database ---- */
+.admin-live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; color: #6f6f78; font-size: 11.5px; }
+.admin-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 0 rgba(31,157,85,.5); animation: adminLivePulse 2s infinite; }
+.admin-live-dot.off { background: #c0392b; animation: none; }
+.admin-live-error { margin: 0; }
+@keyframes adminLivePulse { 70% { box-shadow: 0 0 0 7px rgba(31,157,85,0); } 100% { box-shadow: 0 0 0 0 rgba(31,157,85,0); } }
+.moderation-requirements { margin: 6px 0 0; padding-left: 18px; color: #62626a; font-size: 12px; }
+.category-add { display: flex; gap: 10px; margin: 4px 0 14px; }
+.category-add input { flex: 1; max-width: 340px; padding: 9px 11px; border: 1px solid #e2e2e7; border-radius: 8px; font: inherit; font-size: 12px; outline: none; }
+.category-count { margin-left: 8px; color: #8b8b93; font-size: 10.5px; }
+.company-admin-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.company-admin-name small { flex-basis: 100%; color: #8b8b93; font-size: 11px; }
+.company-new-badge { padding: 2px 8px; border-radius: 12px; color: var(--warning); background: var(--warning-bg); font-size: 10.5px; font-weight: 600; }
+.company-admin-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
