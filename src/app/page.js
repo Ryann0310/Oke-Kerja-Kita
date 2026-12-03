@@ -289,12 +289,11 @@ export default function HomePage() {
       </section>
       <footer className="site-footer">
         <div className="brand">
-          <span className="brand-mark">
-            <Icon name="briefcase" size={22} />
-          </span>
-          <span>KerjaKita</span>
+          <img src="/logodl.png" alt="Logo KerjaKita" className="footer-logo" />
         </div>
+
         <p>Temukan peluang, bangun masa depan.</p>
+
         <small>© 2026 KerjaKita. All rights reserved.</small>
       </footer>
     </main>
